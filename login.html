@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Acceso · BryTech</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body class="login">
+    <main>
+      <img src="/assets/logo/Logo_BryTech.jpg" width="100" alt="BryTech" />
+      <h1>Acceso administrativo</h1>
+      <form id="login">
+        <label
+          >Usuario<input name="usuario" required autocomplete="username"
+        /></label>
+        <label
+          >Contraseña<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button>Iniciar sesión</button>
+        <p role="alert"></p>
+      </form>
+    </main>
+    <script src="/js/login.js"></script>
+  </body>
+</html>

@@ -1,74 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Administración futura — BryTech</title>
-  <link rel="icon" href="assets/logo/Logo_BryTech.jpg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body data-page="admin">
-  <div id="app-header"></div>
-  <main id="contenido">
-    <div class="page-hero">
-      <div class="container">
-        <p class="eyebrow">RF08 · RF09 · RF10</p>
-        <h1>Panel administrativo (preparación)</h1>
-        <p class="muted">Esta página documenta el futuro backoffice. No es un sistema conectado a base de datos ni permite editar el catálogo real.</p>
+  <head>
+    <meta charset="utf-8" />
+    <title>BryTech Admin</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body class="panel">
+    <aside>
+      <div class="identity">
+        <img src="/assets/logo/Logo_BryTech.jpg" alt="" width="58" />BryTech
+        Admin
       </div>
-    </div>
-    <div class="container" style="padding:32px 0 64px">
-      <div class="alert alert-warn">
-        No hay autenticación administrativa. Cualquier acción de escritura deberá quedar protegida en Spring Boot con roles (por ejemplo ROLE_ADMIN).
-      </div>
-      <section>
-        <h2>Catálogo de demostración actual</h2>
-        <p class="muted">Vista de solo lectura de los datos centralizados en <code>js/data.js</code>.</p>
-        <div style="overflow:auto">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Categoría</th>
-                <th>Precio demo</th>
-                <th>Variantes</th>
-                <th>Existencias</th>
-              </tr>
-            </thead>
-            <tbody id="admin-productos"></tbody>
-          </table>
+      <nav aria-label="Módulos"></nav>
+      <button id="salir">Cerrar sesión</button>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small>BRYTECH / CÚCUTA</small>
+          <h1>Resumen</h1>
         </div>
-      </section>
-      <section>
-        <h2>Qué implementará el panel real</h2>
-        <div class="benefit-grid">
-          <article class="benefit-card">
-            <h3>Productos</h3>
-            <p class="muted">Crear, editar, publicar o desactivar, actualizar precios y asociar fotografías.</p>
-          </article>
-          <article class="benefit-card">
-            <h3>Variantes</h3>
-            <p class="muted">Gestionar color, SKU, imágenes específicas y existencias por variante.</p>
-          </article>
-          <article class="benefit-card">
-            <h3>Inventario</h3>
-            <p class="muted">Consultar stock, impedir ventas por encima de lo disponible y marcar agotados.</p>
-          </article>
-          <article class="benefit-card">
-            <h3>Pedidos</h3>
-            <p class="muted">Ver cliente, líneas, total, fecha y transicionar estados de forma auditada.</p>
-          </article>
-        </div>
-      </section>
-    </div>
-  </main>
-  <div id="app-footer"></div>
-  <script src="js/data.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/app.js"></script>
-</body>
+        <button id="refresh">Actualizar</button>
+      </header>
+      <p role="status" id="notice"></p>
+      <form id="filters" class="fields">
+        <label
+          >Periodo<select name="periodo">
+            <option>Desde el inicio</option>
+            <option>Hoy</option>
+            <option>Semana</option>
+            <option>Mes</option>
+            <option>Año</option>
+            <option>Personalizado</option>
+          </select></label
+        >
+        <label>Desde<input type="date" name="desde" /></label
+        ><label>Hasta<input type="date" name="hasta" /></label>
+        <label>Categoría<select name="categoria"></select></label
+        ><label>Producto<select name="producto"></select></label>
+        <label
+          >Movimiento<select name="tipo">
+            <option value="">Todos</option>
+            <option>compra</option>
+            <option>venta</option>
+            <option>merma</option>
+            <option>ajuste</option>
+            <option>devolución</option>
+          </select></label
+        >
+        <label>Canal<select name="canal"></select></label>
+        <label
+          >Gastos estimados<input
+            name="estimado"
+            type="number"
+            min="0"
+            step=".01"
+            value="0"
+            required
+        /></label>
+        <label
+          >Buscar ticket, nombre o teléfono<input name="q" type="search"
+        /></label>
+        <label
+          >Estado<select name="estado">
+            <option value="">Todos</option>
+            <option>pendiente</option>
+            <option>vendido</option>
+            <option>cancelado</option>
+          </select></label
+        >
+        <button>Aplicar</button
+        ><button type="button" id="reset">Limpiar</button>
+      </form>
+      <section id="workspace" aria-live="polite"></section>
+    </main>
+    <script src="/js/vendor/chart.umd.min.js"></script>
+    <script src="/js/admin.js"></script>
+  </body>
 </html>

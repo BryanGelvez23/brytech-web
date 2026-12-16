@@ -1,5 +1,5 @@
 /**
- * Carrito de demostración.
+ * Carrito.
  * Se guarda en localStorage del navegador. No es una base de datos,
  * no reserva inventario y no registra pedidos en un servidor.
  */
@@ -7,14 +7,24 @@
   "use strict";
 
   var CLAVE = "brytech_carrito_demo";
-  var CLAVE_PEDIDOS = "brytech_pedidos_demo";
   var MAX_UNIDADES = 99;
 
   function leer() {
     try {
       var crudo = localStorage.getItem(CLAVE);
       var datos = crudo ? JSON.parse(crudo) : [];
-      return Array.isArray(datos) ? datos : [];
+      return Array.isArray(datos)
+        ? datos.filter(
+            (x) =>
+              x &&
+              typeof x.productoId === "string" &&
+              typeof x.varianteId === "string" &&
+              x.id === claveLinea(x.productoId, x.varianteId) &&
+              Number.isInteger(x.cantidad) &&
+              x.cantidad > 0 &&
+              x.cantidad <= 99,
+          )
+        : [];
     } catch (error) {
       return [];
     }
@@ -43,11 +53,14 @@
   function agregar(productoId, varianteId, cantidad) {
     var producto = BryTechData.obtenerProducto(productoId);
     if (!producto) {
-      return { ok: false, mensaje: "El producto no existe en el catálogo de demostración." };
+      return { ok: false, mensaje: "El producto no existe en el catálogo." };
     }
     var variante = BryTechData.obtenerVariante(producto, varianteId);
-    if (!variante) {
-      return { ok: false, mensaje: "La variante seleccionada no está disponible." };
+    if (!variante || !variante.disponible) {
+      return {
+        ok: false,
+        mensaje: "La variante seleccionada no está disponible.",
+      };
     }
     var qty = normalizarCantidad(cantidad || 1);
     var items = leer();
@@ -65,13 +78,14 @@
         id: id,
         productoId: producto.id,
         varianteId: variante.id,
-        cantidad: qty
+        cantidad: qty,
       });
     }
     guardar(items);
     return {
       ok: true,
-      mensaje: producto.nombre + " (" + variante.color + ") se agregó al carrito de demostración."
+      mensaje:
+        producto.nombre + " (" + variante.color + ") se agregó al carrito.",
     };
   }
 
@@ -98,11 +112,19 @@
     guardar([]);
   }
 
+  // Importes en centavos enteros hasta la presentación.
+  function centavos(precio) {
+    const [cop, parte = ""] = String(precio).split(".");
+    return BigInt(cop) * 100n + BigInt(parte.padEnd(2, "0"));
+  }
+  function pesos(valor) {
+    return String(valor / 100n) + "." + String(valor % 100n).padStart(2, "0");
+  }
   function enriquecer() {
     var items = leer();
     var lineas = [];
     var unidades = 0;
-    var subtotal = 0;
+    var subtotal = 0n;
     for (var i = 0; i < items.length; i += 1) {
       var item = items[i];
       var producto = BryTechData.obtenerProducto(item.productoId);
@@ -111,8 +133,9 @@
       }
       var variante = BryTechData.obtenerVariante(producto, item.varianteId);
       var cantidad = normalizarCantidad(item.cantidad);
-      var precio = producto.precio;
-      var importe = precio * cantidad;
+      if (!variante) continue;
+      var precio = variante.precio;
+      var importe = centavos(precio) * BigInt(cantidad);
       unidades += cantidad;
       subtotal += importe;
       lineas.push({
@@ -121,10 +144,10 @@
         variante: variante,
         cantidad: cantidad,
         precio: precio,
-        importe: importe
+        importe: pesos(importe),
       });
     }
-    return { lineas: lineas, unidades: unidades, subtotal: subtotal };
+    return { lineas: lineas, unidades: unidades, subtotal: pesos(subtotal) };
   }
 
   function actualizarContador() {
@@ -136,37 +159,6 @@
     }
   }
 
-  function leerPedidosDemo() {
-    try {
-      var crudo = sessionStorage.getItem(CLAVE_PEDIDOS);
-      var datos = crudo ? JSON.parse(crudo) : [];
-      return Array.isArray(datos) ? datos : [];
-    } catch (error) {
-      return [];
-    }
-  }
-
-  function guardarPedidoDemo(pedido) {
-    var pedidos = leerPedidosDemo();
-    pedidos.unshift(pedido);
-    sessionStorage.setItem(CLAVE_PEDIDOS, JSON.stringify(pedidos));
-  }
-
-  function buscarPedidoDemo(id) {
-    var pedidos = leerPedidosDemo();
-    for (var i = 0; i < pedidos.length; i += 1) {
-      if (pedidos[i].id === id) {
-        return pedidos[i];
-      }
-    }
-    return null;
-  }
-
-  function crearIdPedido() {
-    var aleatorio = Math.floor(1000 + Math.random() * 9000);
-    return "BRY-DEMO-" + aleatorio;
-  }
-
   global.BryTechCart = {
     MAX_UNIDADES: MAX_UNIDADES,
     leer: leer,
@@ -175,9 +167,6 @@
     eliminar: eliminar,
     vaciar: vaciar,
     enriquecer: enriquecer,
-    actualizarContador: actualizarContador,
-    guardarPedidoDemo: guardarPedidoDemo,
-    buscarPedidoDemo: buscarPedidoDemo,
-    crearIdPedido: crearIdPedido
+    actualizarContador,
   };
 })(window);

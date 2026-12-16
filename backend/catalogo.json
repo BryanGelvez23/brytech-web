@@ -1,0 +1,547 @@
+{
+  "categorias": [
+    {
+      "id": "audifonos",
+      "nombre": "Audífonos inalámbricos",
+      "descripcion": "Inalámbricos e intraurales",
+      "lema": "Encuentra tu sonido"
+    },
+    {
+      "id": "cable",
+      "nombre": "Audífonos de cable",
+      "lema": "Conexión directa"
+    },
+    {
+      "id": "auriculares",
+      "nombre": "Auriculares de diadema",
+      "descripcion": "Diademas para estudio, oficina y gaming",
+      "lema": "Para estudiar, trabajar y jugar"
+    },
+    {
+      "id": "mandos",
+      "nombre": "Mandos y controles",
+      "descripcion": "Controles para consolas y PC",
+      "lema": "Controla cada partida"
+    },
+    {
+      "id": "mouse",
+      "nombre": "Mouses",
+      "descripcion": "Ratones para trabajo y entretenimiento",
+      "lema": "Haz más. Juega mejor."
+    },
+    {
+      "id": "teclados",
+      "nombre": "Teclados",
+      "descripcion": "Teclados compactos y de escritorio",
+      "lema": "Teclea a tu ritmo"
+    },
+    {
+      "id": "accesorios",
+      "nombre": "Accesorios",
+      "descripcion": "Complementos tecnológicos",
+      "lema": "Pequeños grandes aliados"
+    }
+  ],
+  "productos": [
+    {
+      "id": "transformers-tf-t51",
+      "nombre": "Audífonos Transformers TF-T51",
+      "categoria": "audifonos",
+      "destacado": false,
+      "descripcion": "Audífonos Transformers TF-T51.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "tf-t51-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos Transformers TF-T51.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asus-idol-r27",
+      "nombre": "Audífonos ASUS Idol R-27",
+      "categoria": "audifonos",
+      "destacado": true,
+      "descripcion": "Audífonos inalámbricos ASUS Idol R-27 con estuche de carga.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "idol-r27-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos ASUS Idol R-27.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-gm2-pro",
+      "nombre": "Audífonos Lenovo GM2 Pro",
+      "categoria": "audifonos",
+      "destacado": true,
+      "descripcion": "Audífonos Lenovo GM2 Pro.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "gm2-pro-unico",
+          "color": "Único",
+          "hex": "#1e293b",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos Lenovo GM2 Pro.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-lp40-pro",
+      "nombre": "Audífonos Lenovo LP40 Pro",
+      "categoria": "audifonos",
+      "destacado": false,
+      "descripcion": "Audífonos Lenovo LP40 Pro.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "lp40-pro-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos Lenovo LP40 Pro.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-lp19",
+      "nombre": "Audífonos Lenovo LP19",
+      "categoria": "audifonos",
+      "destacado": false,
+      "descripcion": "Audífonos Lenovo LP19.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "lp19-unico",
+          "color": "Único",
+          "hex": "#334155",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos Lenovo LP19.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-xt62",
+      "nombre": "Audífonos Lenovo XT62",
+      "categoria": "audifonos",
+      "destacado": false,
+      "descripcion": "Audífonos Lenovo XT62.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "xt62-unico",
+          "color": "Único",
+          "hex": "#0f172a",
+          "imagenes": [
+            "assets/productos/audífonos/Audífonos Lenovo XT62.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qkz-ak6",
+      "nombre": "Auriculares de cable QKZ AK6",
+      "categoria": "cable",
+      "destacado": false,
+      "descripcion": "Auriculares de cable QKZ AK6.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "qkz-ak6-unico",
+          "color": "Único",
+          "hex": "#7c2d12",
+          "imagenes": [
+            "assets/productos/mandos/AuricularesCable/1000098812.png",
+            "assets/productos/mandos/AuricularesCable/IMG_20260425_112947.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-eh140",
+      "nombre": "Auriculares Lenovo EH140",
+      "categoria": "auriculares",
+      "destacado": false,
+      "descripcion": "Auriculares de diadema Lenovo EH140.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "eh140-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/auricularesDiadema/Auriculares Lenovo EH140.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asus-idol-asd96",
+      "nombre": "Auriculares ASUS Idol AS-D96",
+      "categoria": "auriculares",
+      "destacado": false,
+      "descripcion": "Auriculares de diadema ASUS Idol AS-D96.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "asd96-unico",
+          "color": "Único",
+          "hex": "#1e293b",
+          "imagenes": [
+            "assets/productos/auricularesDiadema/Auriculares ASUS Idol AS-D96.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onikuma-gt808",
+      "nombre": "Auriculares ONIKUMA GT808",
+      "categoria": "auriculares",
+      "destacado": true,
+      "descripcion": "Auriculares de diadema ONIKUMA GT808.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "gt808-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/auricularesDiadema/Auriculares ONIKUMA GT808.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-nk61",
+      "nombre": "Teclado Ajazz NK61",
+      "categoria": "teclados",
+      "destacado": true,
+      "descripcion": "Teclado compacto Ajazz NK61, disponible en tres acabados: blanco, negro, y negro con gris y amarillo.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "nk61-blanco",
+          "color": "Blanco",
+          "hex": "#f8fafc",
+          "imagenes": [
+            "assets/productos/teclados/AjjazzNK61_blanco.png"
+          ]
+        },
+        {
+          "id": "nk61-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/teclados/AjjazzNk61_negro.png"
+          ]
+        },
+        {
+          "id": "nk61-negro-gris-amarillo",
+          "color": "Negro, gris y amarillo",
+          "hex": "#ca8a04",
+          "imagenes": [
+            "assets/productos/teclados/AjjazzNK61_negrogrisamarillo.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-nk68",
+      "nombre": "Teclado Ajazz NK68",
+      "categoria": "teclados",
+      "destacado": false,
+      "descripcion": "Teclado Ajazz NK68 en acabado lila.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "nk68-lila",
+          "color": "Lila",
+          "hex": "#a78bfa",
+          "imagenes": [
+            "assets/productos/teclados/AjjazzNK68_lila.jpg",
+            "assets/productos/teclados/AjjazzNk68_lila1.jpg",
+            "assets/productos/teclados/AjjazzNK68_lila_encendido.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-ak820",
+      "nombre": "Teclado Ajazz AK820",
+      "categoria": "teclados",
+      "destacado": false,
+      "descripcion": "Teclado Ajazz AK820 en acabado gris.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "ak820-gris",
+          "color": "Gris",
+          "hex": "#64748b",
+          "imagenes": [
+            "assets/productos/teclados/AjjazzAK820_gris.jpg",
+            "assets/productos/teclados/AjjazzAK820_gris1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mouse-minimalista",
+      "nombre": "Mouse minimalista inalámbrico",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse inalámbrico de diseño minimalista.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "minimalista-unico",
+          "color": "Único",
+          "hex": "#e2e8f0",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Minimalista Inalámbrico.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attack-shark-x11",
+      "nombre": "Mouse Attack Shark X11",
+      "categoria": "mouse",
+      "destacado": true,
+      "descripcion": "Mouse Attack Shark X11, disponible en negro, blanco y rojo.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "x11-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Attack Shark X11 Negro.jpg"
+          ]
+        },
+        {
+          "id": "x11-blanco",
+          "color": "Blanco",
+          "hex": "#f8fafc",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Attack Shark X11 Blanco.jpg"
+          ]
+        },
+        {
+          "id": "x11-rojo",
+          "color": "Rojo",
+          "hex": "#dc2626",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Attack Shark X11 Rojo.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-159p",
+      "nombre": "Mouse Ajazz 159P",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse Ajazz 159P.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "159p-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Ajjazz 159P.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-139v2",
+      "nombre": "Mouse Ajazz 139 V2",
+      "categoria": "mouse",
+      "destacado": true,
+      "descripcion": "Mouse Ajazz 139 V2, disponible en negro, blanco y rojo.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "139v2-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Ajjazz 139V2 Negro.jpg"
+          ]
+        },
+        {
+          "id": "139v2-blanco",
+          "color": "Blanco",
+          "hex": "#f8fafc",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Ajjazz 139V2 Blanco.jpg"
+          ]
+        },
+        {
+          "id": "139v2-rojo",
+          "color": "Rojo",
+          "hex": "#e11d48",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Ajjazz 139V2 Rojo.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenovo-n220",
+      "nombre": "Mouse inalámbrico Lenovo N220",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse inalámbrico Lenovo N220, disponible en negro y blanco.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "n220-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Inalámbrico Lenovo N220 Negro.png"
+          ]
+        },
+        {
+          "id": "n220-blanco",
+          "color": "Blanco",
+          "hex": "#f8fafc",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Inalámbrico Lenovo N220 Blanco.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inphic-mp6",
+      "nombre": "Mouse INPHIC MP6",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse INPHIC MP6.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "mp6-unico",
+          "color": "Único",
+          "hex": "#334155",
+          "imagenes": [
+            "assets/productos/mouses/Mouse INPHIC MP6.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajazz-nj08",
+      "nombre": "Mouse Ajazz Nacodex NJ08",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse Ajazz Nacodex NJ08.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "nj08-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Ajjazz Nacodex NJ08.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mouse-elegante-delgado",
+      "nombre": "Mouse elegante delgado inalámbrico",
+      "categoria": "mouse",
+      "destacado": false,
+      "descripcion": "Mouse inalámbrico de perfil delgado y diseño elegante.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "elegante-plata",
+          "color": "Plata",
+          "hex": "#cbd5e1",
+          "imagenes": [
+            "assets/productos/mouses/Mouse Elegante Delgado Inalámbrico.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easy-smx-x15",
+      "nombre": "Mando Easy SMX X15",
+      "categoria": "mandos",
+      "destacado": false,
+      "descripcion": "Control Easy SMX X15.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "x15-unico",
+          "color": "Único",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mandos/Mando Easy SMX X15.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easy-smx-x05",
+      "nombre": "Mando Easy SMX X05",
+      "categoria": "mandos",
+      "destacado": false,
+      "descripcion": "Control Easy SMX X05.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "x05-unico",
+          "color": "Único",
+          "hex": "#1e293b",
+          "imagenes": [
+            "assets/productos/mandos/Mando Easy SMX X05.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easy-smx-x05-pro",
+      "nombre": "Mando Easy SMX X05 Pro",
+      "categoria": "mandos",
+      "destacado": true,
+      "descripcion": "Control Easy SMX X05 Pro, disponible en negro y blanco.",
+      "caracteristicas": [],
+      "variantes": [
+        {
+          "id": "x05pro-negro",
+          "color": "Negro",
+          "hex": "#111318",
+          "imagenes": [
+            "assets/productos/mandos/Mando Easy SMX X05 Pro Negro.jpg"
+          ]
+        },
+        {
+          "id": "x05pro-blanco",
+          "color": "Blanco",
+          "hex": "#f8fafc",
+          "imagenes": [
+            "assets/productos/mandos/Mando Easy SMX X05 Pro Blanco.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

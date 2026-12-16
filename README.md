@@ -1,203 +1,77 @@
-# BryTech — Tienda Web
+# BryTech · Cúcuta, Colombia
 
-**Potencia accesible. Calidad real.**
+Tienda de tecnología con carrito local, tickets para WhatsApp y administración de ventas e inventario. El frontend conserva el logo y las fotografías originales. El backend sirve las páginas y la API desde el mismo origen. **Usa Uvicorn. Un servidor de archivos en la raíz expone código y configuración privados.**
 
-Prototipo frontend de la tienda oficial de BryTech: tecnología y accesorios para gaming, estudio, oficina, productividad, hogar y uso cotidiano. Identidad visual 70 % minimalista, 20 % tecnológica y 10 % gamer.
+## Instalación
 
-- **Ubicación inicial:** Cúcuta, Norte de Santander, Colombia.
-- **Instagram:** [BryTech.co](https://www.instagram.com/BryTech.co/)
-- **WhatsApp:** [3178385428](https://wa.me/573178385428)
+Se validó con Python 3.12 y MySQL 8.4, InnoDB y utf8mb4. Desde la raíz, en Bash, prepara el entorno.
 
-Este README distingue con claridad qué es frontend de demostración y qué requiere backend.
-
-## Cómo abrir el prototipo
-
-1. Abre la carpeta `brytech-web` en Visual Studio Code o Cursor.
-2. Sirve la carpeta con Live Server o con un servidor estático local.
-3. Entra a `index.html`.
-
-No hace falta instalar Node.js, frameworks ni base de datos en esta etapa.
-
-## Estructura
-
-```text
-brytech-web/
-├── index.html              Página principal (RF01)
-├── catalogo.html           Catálogo, búsqueda y filtros (RF02, RF03)
-├── producto.html           Ficha y variantes (RF04)
-├── carrito.html            Carrito (RF05)
-├── checkout.html           Pedido de demostración (RF06)
-├── pedido.html             Consulta de pedido (RF07)
-├── cuenta.html             Registro e inicio de sesión (RF11)
-├── admin.html              Preparación de backoffice (RF08–RF10)
-├── styles.css              Diseño (variables en :root)
-├── js/
-│   ├── data.js             Catálogo centralizado
-│   ├── cart.js             Carrito y simulación local
-│   └── app.js              Interfaz compartida y páginas
-├── README.md
-├── AGENTS.md
-└── assets/
-    ├── logo/Logo_BryTech.jpg
-    ├── identidad/
-    ├── banners/
-    ├── redes/
-    └── productos/          Fotografías originales (no se movieron)
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp -n .env.example .env
+chmod 600 .env
 ```
 
-## Qué está implementado (frontend)
+Crea una base vacía con privilegios de administración de MySQL. El ejemplo genera una contraseña aleatoria en MySQL. Guárdala en el gestor de secretos y concede permisos solo sobre esta base. Ajusta el host según la conexión.
 
-| Código | Estado |
-|---|---|
-| RF01 Inicio | Implementado: logo original, menú, buscador, carrito, banner, lema, categorías, destacados, beneficios, WhatsApp y pie. |
-| RF02 Catálogo | Implementado con las fotografías locales. Combos y accesorios existen como categorías vacías. |
-| RF03 Filtros | Búsqueda, categoría, rango de precio, orden, mostrar todos, limpiar y mensaje vacío. |
-| RF04 Detalle | Página de producto con galería, color, precio COP de demostración y alta al carrito. |
-| RF05 Carrito | Altas, cantidades, borrado, subtotal, unidades, variantes separadas y `localStorage`. |
-| RF06 Checkout | Formulario validado. Simulación en `sessionStorage`. No afirma registro en servidor. |
-| RF07 Pedidos | Consulta de demostración. Si no hay simulación en esta sesión, lo indica con claridad. |
-| RF08–RF10 Admin | Página documental + tabla de solo lectura. Sin CRUD real. |
-| RF11 Cuenta | Formularios visibles. No autenticación ficticia ni guardado de contraseñas. |
-
-## Qué es demostrativo
-
-- Todos los **precios** son de demostración. No son tarifas comerciales verificadas.
-- Las **existencias** están en `null`. No se muestran cantidades reales ni se bloquea la venta por inventario.
-- No hay **SKU** verificados.
-- Las **descripciones** se limitan a lo que se puede inferir del nombre de archivo y de la fotografía. No hay fichas técnicas inventadas.
-- El carrito en `localStorage` no es una base de datos ni un pedido.
-- Un identificador `BRY-DEMO-####` solo vive en la sesión del navegador.
-
-## Inventario de imágenes
-
-### Logo
-
-- `assets/logo/Logo_BryTech.jpg` — logo original circular (fondo blanco). Se usa en encabezado y pie, sin recortes agresivos.
-
-### Productos agrupados por modelo (variantes de color)
-
-| Producto | Variantes | Archivos |
-|---|---|---|
-| Attack Shark X11 | Negro, blanco, rojo | `mouses/Mouse Attack Shark X11 *.jpg` |
-| Ajazz 139 V2 | Negro, blanco, rojo | `mouses/Mouse Ajjazz 139V2 *.jpg` |
-| Lenovo N220 | Negro, blanco | `mouses/Mouse Inalámbrico Lenovo N220 *.png` |
-| Ajazz NK61 | Blanco, negro, negro/gris/amarillo | `teclados/AjjazzNK61_*` |
-| Easy SMX X05 Pro | Negro, blanco | `mandos/Mando Easy SMX X05 Pro *.jpg` |
-| Ajazz NK68 | Lila (3 fotos del mismo color) | `teclados/AjjazzNK68_lila*` |
-| Ajazz AK820 | Gris (2 fotos) | `teclados/AjjazzAK820_gris*` |
-
-El resto de modelos tiene una sola fotografía y se trata como un producto con un acabado único.
-
-### Pendiente de reclasificación (no se movieron archivos)
-
-`assets/productos/mandos/AuricularesCable/` contiene fotografías de auriculares **QKZ AK6**. La carpeta está dentro de mandos, pero el contenido no corresponde a controles. En el prototipo se muestran como audífonos de cable, **sin mover ni borrar** los archivos. Revisión manual solicitada.
-
-### Carpetas preparadas y aún vacías
-
-`assets/identidad/`, `assets/banners/`, `assets/redes/`, `assets/productos/combos/`, `assets/productos/accesorios/`, `assets/productos/otros/`.
-
-### Imágenes ilustrativas de la página de inicio (REEMPLAZAR por fotos propias)
-
-Estas cinco imágenes vienen de la propuesta de diseño de Figma. **No son fotos de productos de BryTech**: sirven para que el diseño se vea completo. Para cambiarlas, guarda tu foto con el **mismo nombre** y formato en `assets/banners/` (no hay que tocar código):
-
-| Archivo | Dónde se ve | Tamaño recomendado |
-|---|---|---|
-| `hero-audio.webp` | Imagen grande del héroe (arriba, derecha) | 1660 × 1240 px |
-| `banda-teclado-mouse.webp` | Banda oscura "Más precisión. Más control." | 1544 × 816 px |
-| `editorial-escritorio.webp` | Sección "Es tu estilo", tarjeta 1 | 1284 × 720 px |
-| `editorial-movimiento.webp` | Sección "Es tu estilo", tarjeta 2 | 1284 × 720 px |
-| `nosotros-vida-real.webp` | Sección "Somos BryTech" | 1440 × 836 px |
-
-Mientras tanto, los textos de esas secciones (por ejemplo "Audio / Selección BryTech") están escritos en `index.html` y se pueden editar allí.
-
-## Arquitectura futura: Spring Boot + MySQL
-
-El prototipo ya separa productos, variantes, categorías, carrito, clientes y pedidos. En la etapa de backend, `js/data.js` debe dejar de ser la fuente de verdad.
-
-### Entidades previstas
-
-- **Categoria:** id, nombre, descripcion, activa.
-- **Producto:** id, nombre, descripcion, categoria_id, precio, publicado, caracteristicas.
-- **Variante:** id, producto_id, color, sku, activa.
-- **Imagen:** id, producto_id o variante_id, ruta, orden.
-- **Inventario:** variante_id, cantidad (fuente de existencias).
-- **Usuario:** id, nombre, correo, hash_password, rol (CLIENTE / ADMIN).
-- **Pedido:** id, usuario_id o datos de invitado, fecha, estado, total, ciudad, direccion, telefono, observaciones.
-- **PedidoItem:** id, pedido_id, variante_id, cantidad, precio_unitario_congelado.
-
-Relaciones: una categoría tiene muchos productos; un producto tiene muchas variantes; cada variante tiene inventario e imágenes; un pedido tiene muchos ítems.
-
-Estados de pedido previstos: `pendiente`, `confirmado`, `en_preparacion`, `enviado`, `entregado`, `cancelado`.
-
-### Endpoints de API (propuesta)
-
-```text
-GET    /api/categorias
-GET    /api/productos
-GET    /api/productos/{id}
-GET    /api/productos?q=&categoria=&min=&max=&orden=
-
-POST   /api/auth/registro
-POST   /api/auth/login
-POST   /api/auth/logout
-
-POST   /api/pedidos                  (valida precios e inventario en servidor)
-GET    /api/pedidos/{id}             (autorizado o token de consulta)
-GET    /api/admin/pedidos
-PATCH  /api/admin/pedidos/{id}/estado
-
-POST   /api/admin/productos
-PUT    /api/admin/productos/{id}
-PATCH  /api/admin/productos/{id}/precio
-POST   /api/admin/variantes
-PATCH  /api/admin/inventario/{varianteId}
+```sql
+CREATE DATABASE brytech CHARACTER SET utf8mb4;
+CREATE USER 'brytech'@'localhost' IDENTIFIED BY RANDOM PASSWORD;
+GRANT ALL PRIVILEGES ON brytech.* TO 'brytech'@'localhost';
 ```
 
-Los totales y el stock definitivos **nunca** deben tomarse del navegador.
+Edita .env en privado. La URL debe usar mysql+pymysql, usuario y contraseña codificados para URL y la base creada. Usa APP_ENV=development para HTTP local. En producción usa APP_ENV=production y HTTPS. La aplicación lee el entorno del proceso. En una terminal local carga únicamente tu propio archivo de configuración.
 
-### Seguridad que debe vivir en el servidor
+```sh
+set -a
+source .env
+set +a
+alembic upgrade head
+python -m backend.cli seed
+python -m backend.cli admin operador
+uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
 
-- Hash de contraseñas (BCrypt o equivalente).
-- Sesiones o JWT con caducidad, HTTPS y cookies `HttpOnly` si aplica.
-- Autorización por roles para el panel admin.
-- Validación de entradas y protección CSRF.
-- Recalcular precios e inventario al confirmar el pedido.
-- No persistir secretos ni contraseñas en el frontend.
+El último comando de administración pide dos veces una contraseña privada de 12 a 256 caracteres. Se guarda el hash Argon2id. No hay cuenta universal. Para reiniciar basta activar el entorno, cargar las variables y ejecutar Uvicorn. Aplica las migraciones pendientes al actualizar. Comprueba la portada en /, la API pública en /api/catalogo y el acceso en /admin. OpenAPI está en /openapi.json y Swagger UI en /docs durante desarrollo.
 
-## Diseño y paleta (variables CSS en `styles.css`)
+## Primeros productos
 
-El diseño sigue la propuesta de Figma: tipografía **Inter**, fondos cálidos, un solo azul de acento y una banda oscura como toque gamer. Todos los colores están en `:root` de `styles.css`; cambiar `--blue` cambia el acento en todo el sitio.
+1. La carga inicial es repetible y conserva los productos existentes. Crea siete categorías, 24 fichas y 32 variantes sin activar. Los ceros iniciales son campos pendientes. No representan valores comerciales. La tienda comienza sin productos publicados.
+2. En **Productos**, revisa ficha, categoría y descripción. Los identificadores se escriben en minúsculas sin espacios ni tildes. En cada variante introduce SKU único, precio y umbral reales. El descuento puede ser fijo en COP o porcentual. Para las imágenes coloca archivos en assets y registra una ruta relativa por línea. La primera es la portada. Las rutas de las fotos originales ya están cargadas. Los banners son ilustrativos.
+3. En **Inventario**, registra el saldo inicial como ajuste positivo con costo unitario verificado y motivo. Registra una compra cuando deba contar como salida de caja. Activa la variante y su producto. El costo solo cambia mediante entradas. La tienda muestra agotado cuando se acaba el saldo.
+4. Para migrar datos desde Treinta convierte una copia del archivo al formato CSV UTF-8 con comas y encabezado `id,producto,sku,color,precio,imagen`. Usa el ID de un producto existente, decimales con punto y rutas de imágenes separadas por `|`. En Productos selecciona Importar variantes. El lote admite hasta 500 000 caracteres y se revierte completo ante errores. El formato mínimo crea variantes inactivas. No importa historiales ni existencias. Concílialos por separado antes de cambiar de sistema.
 
-| Variable | Código | Uso |
-|---|---|---|
-| `--ink` | `#17191C` | Texto principal, barra superior |
-| `--muted` | `#66696E` | Texto secundario |
-| `--blue` | `#1555F5` | Botones, enlaces, estado activo |
-| `--line` | `#DDDFE2` | Bordes y separadores |
-| `--warm` | `#F5F4F0` | Fondo cálido de secciones |
-| `--media` | `#EDEFF2` | Fondo detrás de las fotos de producto |
-| `--dark` | `#101319` | Banda oscura y bloque de contacto |
+## Operación
 
-### Cómo está armada la página de inicio
+- El carrito persiste en localStorage. La clave anterior se conserva por compatibilidad. El checkout requiere HTTPS o localhost para la criptografía del navegador. POST /api/pedidos exige Idempotency-Key UUID y comprueba precios, cantidades, disponibilidad y entrega. Reintentar los mismos datos en la misma pestaña reutiliza la clave. El carrito permanece intacto.
+- Un ticket pendiente conserva sus precios sin reservar unidades. El cliente debe pulsar Enviar en WhatsApp. La apertura del enlace a 573178385428 no acredita recepción. Busca el ID en Pedidos y confirma el pago antes de marcar vendido. Si falta stock, el pedido sigue pendiente. Cancelar solo cierra pendientes. Verifica el ticket en el panel aunque alguien edite el mensaje.
+- Las ventas del checkout se atribuyen a WhatsApp. El formulario manual registra una variante por operación con descuento adicional por unidad. La API admite varias líneas. Revisa el histórico antes de repetir un registro manual ante pérdida de conexión.
+- El inventario usa promedio ponderado móvil a seis decimales. Una entrada agrega cantidad por costo al valor previo y divide entre las unidades nuevas totales. Una salida conserva el promedio. Ajustes negativos y mermas usan signo negativo. La devolución positiva requiere costo documentado y registra el reingreso físico. No genera abonos, reembolsos ni reversión contable de la venta.
+- Las ventas guardan precio y costo unitario históricos. Los importes se redondean a centavos. Las métricas se derivan de transacciones confirmadas. Utilidad bruta = ingresos menos costo vendido. Operativa = bruta menos gastos. Caja = ingresos menos compras menos gastos, suponiendo cobro y pago inmediatos. Margen y rentabilidad dividen la bruta entre ingresos y costo respectivamente. Sin denominador se muestra un guion.
+- Los periodos usan hora de Bogotá, fechas inclusivas y semanas desde el lunes. Categoría y producto filtran ventas y existencias. Canal filtra ventas y sus movimientos. El tipo solo filtra movimientos. Los gastos son globales. Con filtros parciales se omiten caja y utilidad operativa. Inventario y alertas muestran el estado actual. La proyección usa precios tras descuentos menos valor al costo, incluyendo stock inactivo. El estimado de gastos solo afecta a la proyección neta. Cada tabla se exporta a CSV. Usa Imprimir y el destino PDF para el informe de la vista.
 
-- `index.html` contiene el héroe, la banda oscura, la sección editorial, la fila de confianza y el bloque "Somos BryTech" (texto e imágenes de `assets/banners/`).
-- `js/app.js` genera la barra superior, el encabezado, el pie, las categorías y los productos destacados a partir de `js/data.js`.
-- Las categorías con productos aparecen solas en la página de inicio; los lemas de cada una están en `lema` dentro de `CATEGORIAS` (`js/data.js`).
-- El botón "+" de cada tarjeta agrega al carrito si el producto tiene un solo color; si tiene varios, abre la ficha para elegir.
-- La newsletter del diseño original no se implementó (requeriría backend): ese bloque lleva a Instagram y WhatsApp.
+## Arquitectura y protección
 
-## Limitaciones del prototipo
+backend/main.py delimita rutas. models.py define las tablas. catalog.py separa vistas públicas y privadas. commerce.py centraliza tickets, ventas, compras y movimientos. reports.py calcula resultados. security.py verifica sesiones de ocho horas con cookie HttpOnly, SameSite Strict y Secure en producción. Tras cinco fallos por IP en quince minutos se limita el acceso. Para escrituras administrativas usa JSON y la cabecera X-CSRF obtenida del catálogo privado. El cierre revoca la sesión en base de datos. Las credenciales nunca van en los archivos servidos.
 
-- Sin pagos, envíos reales, ni tiempos de entrega.
-- Sin inventario verificado.
-- Sin cuentas de usuario.
-- Persistencia local ≠ pedido.
-- Algunas fotos de teclado muestran la marca Nacodex aunque el archivo diga Ajazz; se documenta, no se inventa una ficha distinta.
+Antes de publicar configura TLS, un proxy de confianza que conserve la IP real y limite cuerpos y frecuencia de pedidos, copias de seguridad probadas, permisos de ejecución separados de migraciones, política de tratamiento y retención de datos y registros sin parámetros de búsqueda ni datos personales. Protege también las exportaciones. No hay pasarela de pagos, conciliación bancaria, facturación fiscal ni integración con la API de WhatsApp.
 
-## Próximos pasos sugeridos
+## Pruebas
 
-1. Confirmar precios comerciales reales y existencias por variante.
-2. Reclasificar `AuricularesCable` si corresponde.
-3. Completar fichas técnicas verificadas.
-4. Diseñar el esquema MySQL y los controladores Spring Boot a partir de las entidades anteriores.
-5. Sustituir `BryTechData.PRODUCTOS` por llamadas `fetch` a la API.
+```sh
+python -m pytest -q
+python -m pip install -r requirements-browser.txt
+# Si no existe Chromium en PATH
+python -m playwright install chromium
+```
+
+El primer comando usa SQLite temporal y omite concurrencia y navegador. Para la suite completa prepara otra base MySQL vacía cuyo nombre termine en `_test` con un usuario restringido a ella. Exporta TEST_DATABASE_URL con su URL privada. **La suite elimina el contenido de las tablas de esa base.** Ejecuta desde la raíz.
+
+```sh
+BROWSER_TEST=1 python -m pytest -q
+alembic check
+```
+
+Chromium intercepta las conexiones externas. Los datos de prueba son sintéticos. Consulta FASES.md para el registro de validación.

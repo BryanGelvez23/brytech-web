@@ -425,3 +425,27 @@ main > section[id], section.home-section { scroll-margin-top: 90px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.categories {position:relative;align-self:center}
+.categories button {background:none;border:none;color:var(--ink);font:500 .875rem Inter,sans-serif;padding:10px 0;cursor:pointer}
+.categories>div {position:absolute;top:100%;left:0;background:white;box-shadow:0 12px 30px #10131922;border:1px solid var(--line);border-radius:14px;padding:8px;width:min(275px,85vw);z-index:2}
+.categories a {display:block;padding:10px;border:0;border-radius:8px}
+.categories a:is(:hover,:focus-visible){background:var(--soft);color:var(--blue)}
+.mobile-nav {position:absolute;width:100%;max-height:80dvh;overflow:auto}
+.mobile-nav .categories>div {position:relative;top:auto;box-shadow:none}
+:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+@media(min-width:900px){
+  /* Espacio fijo en el flujo, superficie compacta dentro del encabezado. */
+  .site-header {height:170px;background:transparent;border:0;pointer-events:none}
+  .header-inner {background:white;pointer-events:auto}
+  .site-header {background:linear-gradient(white,white) no-repeat;background-size:100% 100%;transition:background-size .2s}
+  .site-header.is-compact {background-size:100% 76px}
+  .nav {align-items:center;gap:clamp(12px,2vw,32px)}
+}
+@media(min-width:900px) and (max-width:1100px){.search-panel{width:170px}.header-inner{gap:12px}.nav{gap:10px}}
+.checkout label,.checkout input,.checkout select,.checkout textarea {display:block;width:100%;margin:8px 0}
+.checkout :is(input,select,textarea){padding:12px;border:1px solid #949aa5;border-radius:10px;font:inherit}
+.checkout [hidden]{display:none}
+.checkout form {max-width:600px}
+.checkout button {margin-top:15px}
+button:disabled{opacity:.65;cursor:not-allowed}
