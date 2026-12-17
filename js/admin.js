@@ -53,10 +53,11 @@ async function api(path, body, method = "POST") {
   const response = await fetch("/api/" + path, {
     method: body ? method : "GET",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type":
+        body instanceof File ? "application/octet-stream" : "application/json",
       "X-CSRF": catalog?.csrf || "",
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body instanceof File ? body : body ? JSON.stringify(body) : undefined,
   });
   if (response.status === 401) location.replace("/login");
   if (!response.ok)
@@ -158,10 +159,69 @@ const fields = {
     tipo: "Tipo de descuento",
     descuento: "Descuento",
     umbral: "Umbral de alerta",
-    imagenes: "Rutas en assets, una por línea",
+    imagenes: "Fotos de esta variante",
     activo: "Activa",
   },
 };
+function photoEditor(form, el) {
+  el.hidden = true;
+  const box = el.parentElement;
+  const input = node("input", null, box);
+  input.type = "file";
+  input.multiple = true;
+  input.accept = "image/jpeg,image/png,image/webp";
+  node(
+    "span",
+    "Hasta 15 fotos públicas, 8 MB cada una. La primera es la portada. Guarda la variante al finalizar.",
+    box,
+  );
+  const list = node("div", null, form, "admin-photos");
+  const paths = el.value.split("\n").filter(Boolean);
+  function draw() {
+    el.value = paths.join("\n");
+    input.required = !paths.length;
+    list.replaceChildren();
+    paths.forEach((path, i) => {
+      const card = node("div", null, list);
+      const image = node("img", null, card);
+      image.alt = "Foto " + (i + 1);
+      image.src = "/" + path.split("/").map(encodeURIComponent).join("/");
+      if (i)
+        button("Usar de portada", card, () => {
+          paths.unshift(...paths.splice(i, 1));
+          draw();
+        });
+      else node("strong", "Portada", card);
+      button("Quitar", card, () => {
+        paths.splice(i, 1);
+        draw();
+      });
+    });
+  }
+  draw();
+  input.onchange = async () => {
+    const save = form.querySelector("button:not([type=button])");
+    save.disabled = input.disabled = true;
+    try {
+      const files = Array.from(input.files);
+      if (paths.length + files.length > 15)
+        throw Error("Máximo 15 fotos por variante.");
+      for (const file of files) {
+        if (file.size > 8388608) throw Error("Máximo 8 MB por foto.");
+        const photo = await api("admin/fotos", file);
+        paths.push(photo.ruta);
+        draw();
+      }
+      notice.textContent =
+        "Fotos cargadas. Guarda la variante para asociarlas.";
+    } catch (e) {
+      notice.textContent = e.message;
+    } finally {
+      input.value = "";
+      save.disabled = input.disabled = false;
+    }
+  };
+}
 function editor(label, key, rows) {
   const panel = node("details");
   node("summary", label, panel);
@@ -201,7 +261,7 @@ function editor(label, key, rows) {
         el.title = "Letras minúsculas sin tildes, dígitos, guion o guion bajo";
       }
       if (name === "lema") el.required = false;
-      if (name === "imagenes") el.required = true;
+      if (name === "imagenes") photoEditor(form, el);
     }
     node("button", "Guardar", form);
   };

@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
-from . import catalog, commerce, reports, security
+from . import photos, setup, catalog, commerce, reports, security
 from .models import db, production
 
 app = FastAPI(
@@ -15,7 +15,9 @@ app = FastAPI(
     docs_url=None if production else "/docs",
     redoc_url=None,
 )
+app.include_router(photos.router)
 app.include_router(security.router)
+app.include_router(setup.router)
 app.include_router(catalog.router)
 app.include_router(commerce.router)
 app.include_router(reports.router)
@@ -25,7 +27,12 @@ app.post("/api/pedidos", status_code=201)(commerce.checkout)
 @app.middleware("http")
 async def protect(request: Request, call_next):
     if request.method not in {"GET", "HEAD", "OPTIONS"} and (
-        request.headers.get("content-type", "").split(";")[0] != "application/json"
+        request.headers.get("content-type", "").split(";")[0]
+        != (
+            "application/octet-stream"
+            if request.url.path == "/api/admin/fotos"
+            else "application/json"
+        )
         or request.headers.get("sec-fetch-site") == "cross-site"
     ):
         return JSONResponse({"detail": "Se requiere JSON del mismo origen"}, 403)
@@ -34,7 +41,7 @@ async def protect(request: Request, call_next):
         response.headers["Cache-Control"] = "public, max-age=86400"
     if production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
-    if request.url.path.startswith(("/api/", "/admin", "/login")):
+    if request.url.path.startswith(("/api/", "/admin", "/login", "/configurar")):
         response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"

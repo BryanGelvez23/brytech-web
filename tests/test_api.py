@@ -277,3 +277,26 @@ def test_validation(shop):
         )
     )
     assert good(shop.get("/api/catalogo"))["productos"][0]["precio"] == "11.24"
+
+
+def test_upload(admin, monkeypatch, tmp_path):
+    from pathlib import Path
+    from PIL import Image
+    from backend import photos
+
+    monkeypatch.setattr(photos, "UPLOAD", tmp_path)
+
+    def send(data, token):
+        return admin.post(
+            "/api/admin/fotos",
+            content=data,
+            headers={"content-type": "application/octet-stream", "X-CSRF": token},
+        )
+
+    token = admin.headers["X-CSRF"]
+    assert send(b"bad", "").status_code == 403
+    assert send(b"bad", token).status_code == 422
+    path = Path(good(send(Path(image).read_bytes(), token))["ruta"])
+    assert path.parent == tmp_path
+    with Image.open(path) as im:
+        assert im.format == "WEBP" and not im.getexif()

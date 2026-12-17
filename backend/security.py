@@ -26,7 +26,7 @@ def audit(s, admin, action):
 
 def session(request: Request, s=Depends(db)):
     login = s.get(Login, digest(request.cookies.get(cookie, "")))
-    if not login or login.expira <= now():
+    if not login or login.expira <= now() or not s.get(Admin, login.admin).es_admin:
         raise HTTPException(401, "Inicia sesión")
     if request.method != "GET" and not compare_digest(
         request.headers.get("X-CSRF", "").encode(), login.csrf.encode()
@@ -46,7 +46,7 @@ def login(data: Credentials, request: Request, response: Response, s=Depends(db)
     s.execute(delete(Failure).where(Failure.fecha < now() - timedelta(minutes=15)))
     if s.scalar(select(func.count()).select_from(Failure).where(Failure.ip == ip)) >= 5:
         raise HTTPException(429, "Espera 15 minutos antes de volver a intentar")
-    admin = s.scalar(select(Admin).filter_by(usuario=data.usuario))
+    admin = s.scalar(select(Admin).filter_by(usuario=data.usuario, es_admin=True))
     try:
         hasher.verify(admin.password if admin else dummy, data.password)
     except VerifyMismatchError:

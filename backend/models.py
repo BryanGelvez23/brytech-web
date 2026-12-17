@@ -74,6 +74,15 @@ class Admin(Base):
     id = pk()
     usuario = Column(String(60), unique=True, nullable=False)
     password = label()
+    es_admin = Column(Boolean, nullable=False, default=True, server_default="1")
+
+
+class Setup(Base):
+    __tablename__ = "configuracion_inicial"
+    id = pk()
+    huella = Column(String(64), nullable=False)
+    expira = Column(DateTime, nullable=False)
+    usado = Column(Boolean, nullable=False, default=False)
 
 
 class Login(Base):

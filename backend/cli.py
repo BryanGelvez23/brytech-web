@@ -32,6 +32,15 @@ def seed(s):
 if __name__ == "__main__":
     with Session.begin() as s:
         match sys.argv[1:]:
+            case ["invitar"]:
+                from .setup import issue
+
+                try:
+                    token = issue(s)
+                except ValueError as exc:
+                    raise SystemExit(str(exc))
+                s.commit()
+                print("/configurar#" + token)
             case ["seed"]:
                 seed(s)
             case ["admin", name]:
@@ -46,4 +55,4 @@ if __name__ == "__main__":
                     raise SystemExit("El usuario ya existe")
                 s.add(Admin(usuario=name, password=hasher.hash(password)))
             case _:
-                raise SystemExit("python -m backend.cli seed | admin USUARIO")
+                raise SystemExit("python -m backend.cli seed | admin USUARIO | invitar")

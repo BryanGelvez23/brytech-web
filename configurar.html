@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Primera cuenta · BryTech</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/js/configurar.js" defer></script>
+</head>
+<body class="login">
+  <main>
+    <img src="/assets/logo/Logo_BryTech.jpg" width="90" alt="BryTech">
+    <h1>Crea tu cuenta de administrador</h1>
+    <p>Esta invitación personal solo sirve para la primera cuenta.</p>
+    <form method="post" action="/api/configurar" hidden>
+      <label>Usuario<input name="usuario" autocomplete="username" maxlength="60" pattern="[a-zA-Z0-9._\-]{1,60}" required></label>
+      <small>Letras sin tildes, números, punto, guion o guion bajo.</small>
+      <label>Contraseña (mínimo 12 caracteres)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+      <label>Confirmar contraseña<input type="password" name="confirmar" autocomplete="new-password" minlength="12" maxlength="256" required></label>
+      <button>Crear cuenta</button>
+    </form>
+    <p role="alert"></p>
+    <a href="/login">Ir al inicio de sesión</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+*
+!requirements.txt
+!alembic.ini
+!migrations/
+!backend/
+!js/
+!assets/
+!*.html
+!*.css
+assets/uploads/
+**/__pycache__/
+**/*.xlsx
+**/*.xls
+**/*.csv
+**/*.db
+**/*.sql
+**/.env*

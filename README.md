@@ -39,7 +39,7 @@ El último comando de administración pide dos veces una contraseña privada de 
 ## Primeros productos
 
 1. La carga inicial es repetible y conserva los productos existentes. Crea siete categorías, 24 fichas y 32 variantes sin activar. Los ceros iniciales son campos pendientes. No representan valores comerciales. La tienda comienza sin productos publicados.
-2. En **Productos**, revisa ficha, categoría y descripción. Los identificadores se escriben en minúsculas sin espacios ni tildes. En cada variante introduce SKU único, precio y umbral reales. El descuento puede ser fijo en COP o porcentual. Para las imágenes coloca archivos en assets y registra una ruta relativa por línea. La primera es la portada. Las rutas de las fotos originales ya están cargadas. Los banners son ilustrativos.
+2. En **Productos**, revisa ficha, categoría y descripción. Los identificadores se escriben en minúsculas sin espacios ni tildes. En cada variante introduce SKU único, precio y umbral reales. El descuento puede ser fijo en COP o porcentual. En cada variante selecciona una o varias fotos JPG, PNG o WebP desde el dispositivo. Cada foto se publica al subirla. Admite 8 MB y 24 megapíxeles por archivo y hasta 15 fotos por variante. Elige Usar de portada y pulsa Guardar. Quitar desvincula la imagen sin borrar el archivo. Las rutas de las fotos originales ya están cargadas. Los banners son ilustrativos.
 3. En **Inventario**, registra el saldo inicial como ajuste positivo con costo unitario verificado y motivo. Registra una compra cuando deba contar como salida de caja. Activa la variante y su producto. El costo solo cambia mediante entradas. La tienda muestra agotado cuando se acaba el saldo.
 4. Para migrar datos desde Treinta convierte una copia del archivo al formato CSV UTF-8 con comas y encabezado `id,producto,sku,color,precio,imagen`. Usa el ID de un producto existente, decimales con punto y rutas de imágenes separadas por `|`. En Productos selecciona Importar variantes. El lote admite hasta 500 000 caracteres y se revierte completo ante errores. El formato mínimo crea variantes inactivas. No importa historiales ni existencias. Concílialos por separado antes de cambiar de sistema.
 
@@ -54,7 +54,7 @@ El último comando de administración pide dos veces una contraseña privada de 
 
 ## Arquitectura y protección
 
-backend/main.py delimita rutas. models.py define las tablas. catalog.py separa vistas públicas y privadas. commerce.py centraliza tickets, ventas, compras y movimientos. reports.py calcula resultados. security.py verifica sesiones de ocho horas con cookie HttpOnly, SameSite Strict y Secure en producción. Tras cinco fallos por IP en quince minutos se limita el acceso. Para escrituras administrativas usa JSON y la cabecera X-CSRF obtenida del catálogo privado. El cierre revoca la sesión en base de datos. Las credenciales nunca van en los archivos servidos.
+backend/main.py delimita rutas. models.py define las tablas. catalog.py separa vistas públicas y privadas. commerce.py centraliza tickets, ventas, compras y movimientos. reports.py calcula resultados. security.py verifica sesiones de ocho horas con cookie HttpOnly, SameSite Strict y Secure en producción. Tras cinco fallos por IP en quince minutos se limita el acceso. Para escrituras administrativas usa JSON (application/octet-stream para POST /api/admin/fotos) y la cabecera X-CSRF obtenida del catálogo privado. El cierre revoca la sesión en base de datos. Las credenciales nunca van en los archivos servidos.
 
 Antes de publicar configura TLS, un proxy de confianza que conserve la IP real y limite cuerpos y frecuencia de pedidos, copias de seguridad probadas, permisos de ejecución separados de migraciones, política de tratamiento y retención de datos y registros sin parámetros de búsqueda ni datos personales. Protege también las exportaciones. No hay pasarela de pagos, conciliación bancaria, facturación fiscal ni integración con la API de WhatsApp.
 
@@ -75,3 +75,24 @@ alembic check
 ```
 
 Chromium intercepta las conexiones externas. Los datos de prueba son sintéticos. Consulta FASES.md para el registro de validación.
+
+## Primera cuenta desde el navegador
+
+Tras aplicar las migraciones, el operador puede ejecutar `python -m backend.cli invitar` en una consola privada en lugar de crear el primer administrador con la CLI. La ruta devuelta se añade al origen HTTPS de la aplicación. Entrega el enlace solo al destinatario. No lo registres en archivos, tickets ni Git. Dura una hora y una nueva emisión invalida la anterior. Si se recarga la página antes de finalizar, vuelve a abrir la invitación original.
+
+El navegador elimina el fragmento del historial y manda el token en el cuerpo JSON únicamente al enviar el formulario. Se almacena su huella SHA-256. El alta y el consumo son atómicos. Una cuenta administrativa existente cierra el alta web. El actor de datos sintéticos carece de privilegios y no puede iniciar sesión.
+
+## Despliegue independiente con Docker Compose
+
+En un servidor Linux con Docker Compose v2, apunta el dominio al servidor, abre 80 y 443 y mantén MySQL en la red privada. Usa un directorio propio y un proyecto Compose distinto de las pruebas. Antes de iniciar por primera vez, crea un archivo privado .env con DOMAIN (dominio real sin protocolo), MYSQL_PASSWORD y MYSQL_ROOT_PASSWORD. Genera cada clave por separado con `openssl rand -hex 32`. Restringe el archivo a su propietario. Conserva las claves en un gestor seguro. No reutilices el archivo de la demo.
+
+```sh
+docker compose -p brytechprod up -d --build --wait
+docker compose -p brytechprod exec web python -m backend.cli invitar
+```
+
+Caddy termina HTTPS y reenvía a FastAPI. La ruta de invitación se usa una sola vez con el dominio HTTPS. La aplicación ejecuta las migraciones y la carga repetible de fichas. Revisa y activa cada producto y variante después de verificar costo, precio y conteo físico. Las cuentas y los datos de prueba permanecen separados. Los volúmenes mysql_data, fotos y certificados persisten tras reinicios. No uses down -v en producción.
+
+Antes de aceptar pedidos configura copias cifradas fuera del servidor de MySQL (mysqldump con --single-transaction) y del volumen fotos. Ensaya su restauración en otro proyecto. Configura límites de tráfico y revisa las políticas de privacidad y conservación. El archivo de Treinta, los respaldos y los informes privados deben permanecer fuera del repositorio.
+
+Para revisar con datos simulados sigue REVISION.md. No uses demo.sh para producción.

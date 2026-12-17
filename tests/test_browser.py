@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import os
 import shutil
 import threading
@@ -10,10 +11,8 @@ import uvicorn
 from backend.main import app
 
 
-@pytest.mark.skipif(not os.getenv("BROWSER_TEST"), reason="Activar con BROWSER_TEST=1")
-def test_store_browser(shop, credentials):
-    from playwright.sync_api import expect, sync_playwright
-
+@contextmanager
+def live_server():
     server = uvicorn.Server(
         uvicorn.Config(app, port=0, host="127.0.0.1", log_level="warning")
     )
@@ -26,6 +25,17 @@ def test_store_browser(shop, credentials):
             time.sleep(0.05)
         port = server.servers[0].sockets[0].getsockname()[1]
         url = f"http://127.0.0.1:{port}"
+        yield url
+    finally:
+        server.should_exit = True
+        thread.join(5)
+
+
+@pytest.mark.skipif(not os.getenv("BROWSER_TEST"), reason="Activar con BROWSER_TEST=1")
+def test_store_browser(shop, credentials):
+    from playwright.sync_api import expect, sync_playwright
+
+    with live_server() as url:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=shutil.which("chromium"))
             page = browser.new_page(reduced_motion="reduce")
@@ -128,7 +138,9 @@ def test_store_browser(shop, credentials):
                         "Variantes, precios e imágenes", exact=True
                     ).select_option("negro")
                     page.fill("[name=umbral]", "3")
-                    page.locator("details[open] button").click()
+                    page.locator("details[open]").get_by_text(
+                        "Guardar", exact=True
+                    ).click()
                     expect(page.locator("#notice")).to_have_text("Cambios guardados.")
                     assert (
                         shop.get("/api/admin/catalogo").json()["productos"][0][
@@ -149,6 +161,30 @@ def test_store_browser(shop, credentials):
             page.wait_for_url(url + "/login")
             assert not errors, errors
             browser.close()
-    finally:
-        server.should_exit = True
-        thread.join(5)
+
+
+@pytest.mark.skipif(not os.getenv("BROWSER_TEST"), reason="Activar con BROWSER_TEST=1")
+def test_x11(admin):
+    from backend.cli import seed
+    from backend.models import Session, Product, Variant
+    from playwright.sync_api import sync_playwright, expect
+
+    with Session.begin() as s:
+        seed(s)
+        s.get(Product, "attack-shark-x11").activo = True
+        for v in s.query(Variant).filter_by(producto="attack-shark-x11"):
+            v.activo = True
+            v.precio = 1
+    with live_server() as url, sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+        page = browser.new_page()
+        page.route("https://**/*", lambda r: r.fulfill(body=""))
+        page.goto(url + "/producto.html?id=attack-shark-x11")
+        for color in ["Rojo", "Negro", "Blanco"]:
+            page.locator('[data-variante="x11-' + color.lower() + '"]').click()
+            page.wait_for_function(
+                "color=>{const i=document.getElementById('foto-principal');return i.src.endsWith(color+'.jpg') && i.naturalWidth>0}",
+                arg=color,
+                timeout=5000,
+            )
+        browser.close()

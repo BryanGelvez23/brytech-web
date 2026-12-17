@@ -37,3 +37,13 @@ Rama local `feature/brytech-tienda`, basada en el commit `40275fc` de main. Se r
 - README.md, AGENTS.md, FASES.md, requirements.txt, requirements-browser.txt y tests incluyen instrucciones y pruebas reproducibles.
 - En un entorno Python 3.12 recién instalado, pip check y alembic check pasaron. Con MySQL 8.4 y Chromium pasaron 13 pruebas. Con SQLite temporal pasaron 11 y se omitieron explícitamente la prueba de concurrencia MySQL y la de navegador.
 - La puesta en producción y el envío de mensajes reales no forman parte de esta validación.
+
+## Configuración inicial privada
+
+Se añadieron configurar.html, js/configurar.js, backend/setup.py, la migración fb02e56feebf y pruebas de alta. Se ajustaron modelos, rutas, CLI, seguridad y el actor de la demo. El historial de 46 movimientos se conservó. En MySQL y Chromium pasaron 17 pruebas, incluidas caducidad, reemisión, uso único, doble envío, confirmación y acceso posterior. En SQLite pasaron 13 y se omitieron cuatro de concurrencia y navegador. El titular debe completar el alta en su propio navegador.
+
+## Fotos por variante y preparación de despliegue
+
+backend/photos.py, backend/main.py, js/admin.js y admin.css incorporan carga autenticada con verificación CSRF, validación y recodificación de imágenes. Dockerfile, compose.yaml, Caddyfile y .dockerignore separan la base y las fotos persistentes de los datos de desarrollo. Se excluyeron documentos financieros y archivos privados del repositorio. Se conservan demo.sh, tools/demo.py y REVISION.md para reproducir la revisión por separado.
+
+Pasaron 19 pruebas con MySQL y Chromium, incluyendo las tres fotos por color del X11. Se validó Caddy y se verificaron en contenedores el arranque de MySQL y FastAPI, Alembic, el permiso de escritura del volumen y la ausencia de ventas de prueba. Se usó la CA del entorno como secreto de BuildKit para descargar paquetes. Quedan pendientes el hosting, el dominio, la verificación HTTPS pública, las copias externas y la conciliación antes de importar operaciones reales.
