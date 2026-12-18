@@ -1,0 +1,13 @@
+[Unit]
+Description=Copia cifrada de MySQL y fotos de BryTech
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/brytech
+EnvironmentFile=/etc/brytech/backup.conf
+ExecStart=/bin/bash /opt/brytech/ops/backup.sh
+UMask=0077
+TimeoutStartSec=1h

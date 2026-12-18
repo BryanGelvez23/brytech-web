@@ -47,3 +47,9 @@ Se añadieron configurar.html, js/configurar.js, backend/setup.py, la migración
 backend/photos.py, backend/main.py, js/admin.js y admin.css incorporan carga autenticada con verificación CSRF, validación y recodificación de imágenes. Dockerfile, compose.yaml, Caddyfile y .dockerignore separan la base y las fotos persistentes de los datos de desarrollo. Se excluyeron documentos financieros y archivos privados del repositorio. Se conservan demo.sh, tools/demo.py y REVISION.md para reproducir la revisión por separado.
 
 Pasaron 19 pruebas con MySQL y Chromium, incluyendo las tres fotos por color del X11. Se validó Caddy y se verificaron en contenedores el arranque de MySQL y FastAPI, Alembic, el permiso de escritura del volumen y la ausencia de ventas de prueba. Se usó la CA del entorno como secreto de BuildKit para descargar paquetes. Quedan pendientes el hosting, el dominio, la verificación HTTPS pública, las copias externas y la conciliación antes de importar operaciones reales.
+
+## Validación previa a producción y respaldos
+
+Se añadieron scripts de copia y restauración, un servicio y temporizador de systemd y una guía de recuperación en ops/. Compose excluye el tráfico interno de Caddy a FastAPI del proxy HTTP del entorno. Se comprobó redirección HTTP 308 y HTTPS 200 con la CA privada de Caddy en puertos de loopback, sin DNS público.
+
+Pasaron las 19 pruebas de API y navegador. Se generaron dos respaldos GPG en el entorno de validación y se restauraron en proyectos independientes con volúmenes nuevos. Se comprobaron el archivo de imagen byte a byte, ventas, movimientos, saldo y costo histórico. Se revisaron sintaxis y calendario de las unidades. El temporizador no se instaló aquí. Quedan para el servidor futuro la activación en systemd, la clave de recuperación del propietario, la réplica remota y su supervisión. Los documentos financieros y los datos de revisión se mantuvieron fuera del repositorio.

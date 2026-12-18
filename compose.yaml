@@ -39,6 +39,7 @@ services:
         condition: service_healthy
     environment:
       DOMAIN: ${DOMAIN:?Define DOMAIN sin protocolo}
+      NO_PROXY: web,localhost,127.0.0.1
     ports:
       - "80:80"
       - "443:443"

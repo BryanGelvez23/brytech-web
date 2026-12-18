@@ -18,3 +18,11 @@ node_modules/
 *.pem
 *.key
 assets/uploads/
+*.gpg
+*.asc
+*.tar
+*.tar.gz
+*.sql.gz
+*.p12
+backup.conf
+backups/

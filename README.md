@@ -93,6 +93,6 @@ docker compose -p brytechprod exec web python -m backend.cli invitar
 
 Caddy termina HTTPS y reenvía a FastAPI. La ruta de invitación se usa una sola vez con el dominio HTTPS. La aplicación ejecuta las migraciones y la carga repetible de fichas. Revisa y activa cada producto y variante después de verificar costo, precio y conteo físico. Las cuentas y los datos de prueba permanecen separados. Los volúmenes mysql_data, fotos y certificados persisten tras reinicios. No uses down -v en producción.
 
-Antes de aceptar pedidos configura copias cifradas fuera del servidor de MySQL (mysqldump con --single-transaction) y del volumen fotos. Ensaya su restauración en otro proyecto. Configura límites de tráfico y revisa las políticas de privacidad y conservación. El archivo de Treinta, los respaldos y los informes privados deben permanecer fuera del repositorio.
+Antes de aceptar pedidos activa las [copias automáticas cifradas de MySQL y fotos](ops/README.md) y configura un destino fuera del servidor. Ensaya su restauración en otro proyecto. Configura límites de tráfico y revisa las políticas de privacidad y conservación. El archivo de Treinta, los respaldos y los informes privados deben permanecer fuera del repositorio.
 
 Para revisar con datos simulados sigue REVISION.md. No uses demo.sh para producción.
