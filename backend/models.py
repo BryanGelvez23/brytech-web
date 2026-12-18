@@ -141,6 +141,9 @@ class Variant(Base):
     tipo = Column(String(12), default="fijo")
     costo = Column(Numeric(20, 6), default=0, nullable=False)
     stock = Column(Integer, default=0, nullable=False)
+    pendiente_conteo = Column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
     umbral = Column(Integer, default=0, nullable=False)
 
     @property
@@ -253,3 +256,33 @@ class Expense(Base):
     categoria = label()
     concepto = label()
     total = value()
+
+
+class LegacyRecord(Base):
+    """Conserva el importe original de Treinta para conciliarlo con el detalle."""
+
+    __tablename__ = "treinta"
+    id = key()
+    fecha = date_column()
+    pago = label()
+    concepto = label()
+    valor = value()
+    venta = Column(ForeignKey("ventas.id"), unique=True)
+    clasificacion = Column(String(32), nullable=False)
+
+
+class LegacyLine(Base):
+    """El histórico no permite deducir una variante a partir del modelo."""
+
+    __tablename__ = "detalle_treinta"
+    id = pk()
+    venta = ref("ventas")
+    nombre = label()
+    producto = Column(ForeignKey("productos.id"))
+    variante = Column(ForeignKey("variantes.id"))
+    categoria = Column(ForeignKey("categorias.id"))
+    cantidad = Column(Integer, nullable=False)
+    precio = value()
+    descuento = value()
+    costo = value()
+    costo_original = value()

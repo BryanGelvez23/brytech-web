@@ -296,3 +296,34 @@ summary {
 .admin-photos button:last-child {
   background: #404b61;
 }
+
+.count-list {
+  margin: 20px 0;
+  display: grid;
+  gap: 10px;
+}
+.count-item {
+  background: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 14px;
+}
+.count-item[hidden],
+nav a[hidden] {
+  display: none;
+}
+.count-item p {
+  margin: 2px 0;
+  color: #505866;
+}
+@media (max-width: 650px) {
+  .count-item {
+    grid-template-columns: 1fr 1fr;
+  }
+  .count-item > div {
+    grid-column: 1/-1;
+  }
+}

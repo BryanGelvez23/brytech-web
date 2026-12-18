@@ -26,3 +26,7 @@ assets/uploads/
 *.p12
 backup.conf
 backups/
+
+lote-privado*.json
+
+*carga-inicial*.zip

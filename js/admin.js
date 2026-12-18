@@ -3,11 +3,19 @@ const $ = (s) => document.querySelector(s),
   area = $("#workspace"),
   filters = $("#filters"),
   notice = $("#notice");
+const reviewing = location.pathname === "/revision/admin";
+const loginPath = reviewing ? "/login?revision=1" : "/login";
+if (reviewing) {
+  $("header small").textContent = "REVISIÓN PRIVADA · DATOS IMPORTADOS";
+  document.title = "Revisión privada · BryTech";
+}
 const modules = [
   "Resumen",
   "Productos",
   "Pedidos",
   "Inventario",
+  "Conteo",
+  "Treinta",
   "Ventas",
   "Gastos",
   "Finanzas",
@@ -50,7 +58,9 @@ function options(select, values, placeholder) {
   if ([...select.options].some((o) => o.value === old)) select.value = old;
 }
 async function api(path, body, method = "POST") {
-  const response = await fetch("/api/" + path, {
+  const root =
+    reviewing && path.startsWith("admin/") ? "/revision/api/" : "/api/";
+  const response = await fetch(root + path, {
     method: body ? method : "GET",
     headers: {
       "Content-Type":
@@ -59,7 +69,7 @@ async function api(path, body, method = "POST") {
     },
     body: body instanceof File ? body : body ? JSON.stringify(body) : undefined,
   });
-  if (response.status === 401) location.replace("/login");
+  if (response.status === 401) location.replace(loginPath);
   if (!response.ok)
     throw Error(
       (await response.json().catch(() => ({}))).detail ||
@@ -179,7 +189,7 @@ function photoEditor(form, el) {
   const paths = el.value.split("\n").filter(Boolean);
   function draw() {
     el.value = paths.join("\n");
-    input.required = !paths.length;
+    input.required = false;
     list.replaceChildren();
     paths.forEach((path, i) => {
       const card = node("div", null, list);
@@ -309,7 +319,8 @@ function products() {
       precio: v.precio,
       neto: v.neto,
       costo: v.costo,
-      stock: v.stock,
+      stock: v.pendiente_conteo ? "Por contar" : v.stock,
+      fotos: v.imagenes.length,
       activa: v.activo,
     })),
   );
@@ -429,7 +440,123 @@ const labels = {
   estimado: "Gastos estimados",
   potencial_neta: "Utilidad neta potencial",
 };
+function countStock() {
+  const pending = variants.filter((v) => v.pendiente_conteo);
+  node("h2", pending.length + " referencias por contar");
+  node(
+    "p",
+    "Escribe las unidades físicas de cada acabado. Guarda 0 solo si comprobaste que no hay existencias. Puedes salir y continuar después.",
+  );
+  if (!pending.length) return;
+  const search = field(
+    area,
+    "buscar",
+    "Filtrar por producto, color o referencia",
+    "search",
+  );
+  const list = node("div", null, area, "count-list");
+  for (const v of pending) {
+    const row = node("form", null, list, "count-item");
+    const title = node("div", null, row);
+    node("strong", v.nombre, title);
+    node("p", "Costo unitario " + money(v.costo), title);
+    const input = field(row, "cantidad", "Unidades", "number");
+    input.step = 1;
+    input.min = 0;
+    input.max = 1000000;
+    const save = node("button", "Registrar conteo", row);
+    row.onsubmit = async (e) => {
+      e.preventDefault();
+      if (
+        !confirm("¿Registrar " + input.value + " unidades de " + v.nombre + "?")
+      )
+        return;
+      save.disabled = true;
+      try {
+        await api("admin/conteo", {
+          variante: v.id,
+          cantidad: Number(input.value),
+        });
+        v.pendiente_conteo = false;
+        row.remove();
+        area.querySelector("h2").textContent =
+          variants.filter((x) => x.pendiente_conteo).length +
+          " referencias por contar";
+        notice.textContent = "Conteo guardado · " + v.nombre;
+      } catch (err) {
+        save.disabled = false;
+        notice.textContent = err.message;
+      }
+    };
+  }
+  search.oninput = () => {
+    for (const row of list.children)
+      row.hidden = !row.textContent
+        .toLowerCase()
+        .includes(search.value.trim().toLowerCase());
+  };
+}
+function legacy(r) {
+  node(
+    "p",
+    "Las ventas se calculan por el detalle después de descuentos. Los egresos históricos no vuelven a mover inventario. Las compras afectan la caja y solo los gastos operativos se descuentan de la utilidad bruta.",
+  );
+  const out = r.historico.filter((x) => x.clasificacion !== "venta");
+  if (out.length) {
+    const f = node("form", null, area, "fields");
+    const pick = field(
+      f,
+      "id",
+      "Egreso",
+      out.map((x) => ({
+        id: x.consecutivo,
+        nombre:
+          "#" + x.consecutivo + " · " + money(x.original) + " · " + x.concepto,
+      })),
+    );
+    const kind = field(f, "clasificacion", "Clasificar como", [
+      "mercancía",
+      "operativo",
+      "pendiente",
+    ]);
+    pick.onchange = () =>
+      (kind.value = out.find(
+        (x) => x.consecutivo === pick.value,
+      ).clasificacion);
+    pick.onchange();
+    node("button", "Guardar clasificación", f);
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      if (confirm("¿Actualizar este egreso histórico?"))
+        mutate(e.submitter, "admin/historico/" + pick.value, {
+          clasificacion: kind.value,
+        });
+    };
+  }
+  table(
+    "Diferencias para revisar",
+    r.historico.filter((x) => x.diferencia || x.clasificacion === "pendiente"),
+  );
+  table("Operaciones importadas", r.historico);
+}
 function finance(r) {
+  if (r.por_contar)
+    node(
+      "p",
+      "Inventario parcial. Faltan " + r.por_contar + " referencias en Conteo.",
+    );
+  if (r.egresos_pendientes)
+    node(
+      "p",
+      "Revisa " +
+        money(r.egresos_pendientes) +
+        " en Treinta para calcular la utilidad operativa.",
+    );
+  if (r.historico.some((x) => x.diferencia))
+    node(
+      "p",
+      "Resultados provisionales. Hay diferencias entre el resumen y el detalle de Treinta.",
+    );
   const s = r.resumen;
   let cards;
   for (const [key, label] of Object.entries(labels)) {
@@ -523,8 +650,16 @@ async function refresh(message = "") {
     const f = filters.elements;
     options(f.categoria, catalog.categorias, "Todas");
     options(f.producto, catalog.productos, "Todos");
-    options(f.canal, channels, "Todos");
-    filters.hidden = ["Productos", "Auditoría"].includes(page);
+    options(
+      f.canal,
+      catalog.historico ? [...channels, "Treinta"] : channels,
+      "Todos",
+    );
+    for (const link of document.querySelectorAll("nav a")) {
+      if (["Treinta", "Conteo"].includes(link.textContent))
+        link.hidden = !catalog.historico;
+    }
+    filters.hidden = ["Productos", "Conteo", "Auditoría"].includes(page);
     const keys = [
       "periodo",
       "desde",
@@ -532,6 +667,7 @@ async function refresh(message = "") {
       ...({
         Pedidos: ["q", "estado"],
         Gastos: [],
+        Treinta: [],
         Inventario: ["categoria", "producto", "tipo", "canal"],
         Ventas: ["categoria", "producto", "canal"],
       }[page] || [
@@ -550,7 +686,8 @@ async function refresh(message = "") {
         .filter((k) => k !== "periodo" && f[k].value)
         .map((k) => [k, f[k].value]),
     );
-    if (page === "Productos") products();
+    if (page === "Conteo") countStock();
+    else if (page === "Productos") products();
     else if (page === "Pedidos" || page === "Auditoría") {
       const data = await api(
         page === "Pedidos" ? "admin/pedidos?" + params : "admin/auditoria",
@@ -581,6 +718,7 @@ async function refresh(message = "") {
         node("p", "Usa cantidades negativas para mermas y ajustes de salida.");
         entry("movimientos");
       }
+      if (page === "Treinta") legacy(r);
       if (page === "Ventas") entry("ventas");
       if (page === "Gastos") {
         entry("gastos");
@@ -629,7 +767,7 @@ $("#refresh").onclick = () => refresh();
 $("#salir").onclick = async () => {
   try {
     await api("logout", {});
-    location.replace("/login");
+    location.replace(loginPath);
   } catch (e) {
     notice.textContent = e.message;
   }

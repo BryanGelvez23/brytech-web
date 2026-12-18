@@ -8,6 +8,10 @@ from .security import hasher
 
 
 def seed(s):
+    from .models import LegacyRecord
+
+    if s.query(LegacyRecord.id).first():
+        return
     data = json.loads(Path(__file__).with_name("catalogo.json").read_text())
     for i, c in enumerate(data["categorias"]):
         if not s.get(Category, c["id"]):

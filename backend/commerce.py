@@ -73,7 +73,7 @@ def validate(s, items, frozen=False):
     for i in sorted(items, key=lambda i: i.variante):
         v = variant(s, i.variante)
         p = s.get(Product, v.producto, with_for_update=True)
-        if not v.activo or not p.activo or v.stock < i.cantidad:
+        if v.pendiente_conteo or not v.activo or not p.activo or v.stock < i.cantidad:
             raise HTTPException(
                 409, "Stock insuficiente o producto no disponible. Revisa el carrito."
             )
@@ -306,6 +306,10 @@ class Entry(Input):
 @router.post("/movimientos")
 def inventory(data: Entry, user=Depends(session), s=Depends(db)):
     v = variant(s, data.variante)
+    if v.pendiente_conteo:
+        raise HTTPException(
+            409, "Registra el conteo inicial antes de mover esta referencia"
+        )
     qty = data.cantidad
     if (
         not qty
@@ -350,3 +354,21 @@ def expense(data: Operating, user=Depends(session), s=Depends(db)):
     audit(s, user.admin, f"Gasto {obj.id} COP {obj.total}")
     s.commit()
     return {"gasto": obj.id}
+
+
+class Opening(Input):
+    variante: Slug
+    cantidad: int = Field(strict=True, ge=0, le=1000000)
+
+
+@router.post("/conteo")
+def count_opening(data: Opening, user=Depends(session), s=Depends(db)):
+    v = variant(s, data.variante)
+    if not v.pendiente_conteo or v.stock != 0:
+        raise HTTPException(
+            409, "El saldo ya se registró. Usa un ajuste para corregirlo."
+        )
+    move(s, user, v, data.cantidad, "saldo inicial", v.costo, "Conteo físico inicial")
+    v.pendiente_conteo = False
+    s.commit()
+    return {"stock": v.stock}

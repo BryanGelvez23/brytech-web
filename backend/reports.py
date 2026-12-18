@@ -1,13 +1,17 @@
 from collections import defaultdict
 from datetime import date, datetime, time
 from decimal import Decimal
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, select
 
+from .catalog import Input
 from .models import (
     Audit,
     Expense,
+    LegacyLine,
+    LegacyRecord,
     Movement,
     Order,
     Product,
@@ -17,7 +21,7 @@ from .models import (
     db,
     money,
 )
-from .security import session
+from .security import audit, session
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(session)])
 
@@ -56,13 +60,14 @@ def report(
     products = defaultdict(totals)
     sales = []
     ids = set()
-    stmt = (
-        select(Sale, SaleLine)
-        .join(SaleLine)
-        .where(period(Sale))
-        .order_by(Sale.fecha, Sale.id)
-    )
-    for sale, line in s.execute(stmt):
+    lines = []
+    records = s.scalars(
+        select(LegacyRecord).where(period(LegacyRecord)).order_by(LegacyRecord.fecha)
+    ).all()
+    origin = {r.venta: r for r in records if r.venta is not None}
+    for model in (SaleLine, LegacyLine):
+        lines.extend(s.execute(select(Sale, model).join(model).where(period(Sale))))
+    for sale, line in sorted(lines, key=lambda pair: (pair[0].fecha, pair[0].id)):
         if not matches(line) or (canal and sale.canal != canal):
             continue
         revenue = line.precio * line.cantidad
@@ -71,8 +76,8 @@ def report(
         for row in (
             stats,
             days[sale.fecha.date().isoformat()],
-            variants[line.variante],
-            products[line.producto],
+            variants[line.variante or "Sin variante · " + line.nombre],
+            products[line.producto or line.nombre],
         ):
             row["ingresos"] += revenue
             row["costo"] += cost
@@ -81,6 +86,8 @@ def report(
         sales.append(
             dict(
                 venta=sale.id,
+                consecutivo=origin[sale.id].id if sale.id in origin else None,
+                pago=origin[sale.id].pago if sale.id in origin else None,
                 fecha=sale.fecha,
                 canal=sale.canal,
                 nombre=line.nombre,
@@ -133,22 +140,55 @@ def report(
         )
     ]
     spent = sum((e["total"] for e in expenses), Decimal(0))
+    legacy = []
+    unclassified = Decimal(0)
+    historic_purchases = Decimal(0)
+    for record in records:
+        if record.venta is not None:
+            if record.venta not in ids:
+                continue
+            net = s.get(Sale, record.venta).total
+        else:
+            if categoria or producto or canal:
+                continue
+            net = record.valor
+            if record.clasificacion == "mercancía":
+                historic_purchases += net
+            elif record.clasificacion == "operativo":
+                spent += net
+            else:
+                unclassified += net
+        legacy.append(
+            dict(
+                fecha=record.fecha,
+                consecutivo=record.id,
+                concepto=record.concepto,
+                clasificacion=record.clasificacion,
+                pago=record.pago,
+                original=record.valor,
+                aplicado=net,
+                diferencia=record.valor - net,
+            )
+        )
+    purchases += historic_purchases
     inventory = []
     cost_value = retail = Decimal(0)
     for v, p in s.execute(select(Variant, Product).join(Product)):
         if categoria and p.categoria != categoria or producto and producto != p.id:
             continue
-        cost_value += v.costo * v.stock
-        retail += v.neto * v.stock
+        if not v.pendiente_conteo:
+            cost_value += v.costo * v.stock
+            retail += v.neto * v.stock
         inventory.append(
             dict(
                 producto=p.nombre,
                 variante=v.id,
                 sku=v.sku,
-                stock=v.stock,
+                stock="Por contar" if v.pendiente_conteo else v.stock,
+                acabado=v.color,
                 costo=v.costo,
                 precio=v.neto,
-                bajo=v.stock <= v.umbral,
+                bajo=not v.pendiente_conteo and v.stock <= v.umbral,
                 activo=v.activo and p.activo,
             )
         )
@@ -161,8 +201,10 @@ def report(
         ventas=len(ids),
         compras=money(purchases) if not canal else None,
         gastos=spent,
-        operativa=None if partial else stats["bruta"] - spent,
-        caja=None if partial else money(stats["ingresos"] - purchases - spent),
+        operativa=None if partial or unclassified else stats["bruta"] - spent,
+        caja=None
+        if partial
+        else money(stats["ingresos"] - purchases - spent - unclassified),
         margen=ratio(stats["ingresos"]),
         rentabilidad=ratio(stats["costo"]),
         inventario=money(cost_value),
@@ -177,6 +219,9 @@ def report(
     )
     return dict(
         resumen=stats,
+        historico=legacy,
+        egresos_pendientes=unclassified,
+        por_contar=sum(i["stock"] == "Por contar" for i in inventory),
         ventas=sales[::-1],
         dias=days,
         variantes=variants,
@@ -193,3 +238,22 @@ def history(s=Depends(db)):
         dict(fecha=a.fecha, admin=a.admin, accion=a.accion)
         for a in s.scalars(select(Audit).order_by(Audit.id.desc()).limit(200))
     ]
+
+
+class Classification(Input):
+    clasificacion: Literal["mercancía", "operativo", "pendiente"]
+
+
+@router.post("/historico/{key}")
+def classify(key: str, data: Classification, user=Depends(session), s=Depends(db)):
+    record = s.get(LegacyRecord, key, with_for_update=True)
+    if not record or record.venta is not None:
+        raise HTTPException(404, "Egreso inexistente")
+    audit(
+        s,
+        user.admin,
+        f"Egreso Treinta {key}: {record.clasificacion} → {data.clasificacion}",
+    )
+    record.clasificacion = data.clasificacion
+    s.commit()
+    return {"ok": True}

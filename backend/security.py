@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from hashlib import sha256
 from secrets import compare_digest, token_urlsafe
@@ -13,7 +14,8 @@ from .models import Admin, Audit, Failure, Login, db, now, production
 router = APIRouter()
 hasher = PasswordHasher()
 dummy = hasher.hash(token_urlsafe())
-cookie = "__Host-bry" if production else "bry"
+secure_cookie = production or bool(os.getenv("REVIEW_DATABASE_URL"))
+cookie = "__Host-bry" if secure_cookie else "bry"
 
 
 def digest(value):
@@ -72,7 +74,7 @@ def login(data: Credentials, request: Request, response: Response, s=Depends(db)
         token,
         httponly=True,
         samesite="strict",
-        secure=production,
+        secure=production or secure_cookie,
         max_age=28800,
     )
     return {"ok": True}
@@ -83,5 +85,7 @@ def logout(response: Response, user=Depends(session), s=Depends(db)):
     audit(s, user.admin, "Cierre de sesión")
     s.delete(user)
     s.commit()
-    response.delete_cookie(cookie, secure=production, httponly=True, samesite="strict")
+    response.delete_cookie(
+        cookie, secure=production or secure_cookie, httponly=True, samesite="strict"
+    )
     return {"ok": True}

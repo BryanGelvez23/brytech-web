@@ -47,11 +47,13 @@ class VariantData(Input):
     tipo: Literal["fijo", "porcentaje"] = "fijo"
     umbral: int = Field(ge=0, le=1000000, default=0)
     activo: bool = False
-    imagenes: list[str] = Field(min_length=1, max_length=15)
+    imagenes: list[str] = Field(max_length=15)
 
     @model_validator(mode="after")
     def check(self):
-        if (
+        if self.activo and not self.imagenes:
+            raise ValueError("La variante activa necesita foto")
+        if (self.precio or self.activo or self.descuento) and (
             self.descuento >= (100 if self.tipo == "porcentaje" else self.precio)
             or self.precio <= 0
         ):
@@ -61,6 +63,7 @@ class VariantData(Input):
             if (
                 len(path) > 512
                 or not path.startswith("assets/")
+                or ".." in file.parts
                 or not file.resolve().is_relative_to(Path("assets").resolve())
                 or file.suffix.lower()
                 not in {".jpg", ".jpeg", ".png", ".webp", ".avif"}
@@ -81,7 +84,7 @@ def catalog(s, private=False):
         images.setdefault(i.variante, []).append(i.ruta)
     variants = {}
     for v in rows(s, Variant):
-        if not private and not v.activo:
+        if not private and (not v.activo or v.pendiente_conteo):
             continue
         data = dict(
             id=v.id,
@@ -94,7 +97,8 @@ def catalog(s, private=False):
         if private:
             data.update(
                 producto=v.producto,
-                stock=v.stock,
+                stock=None if v.pendiente_conteo else v.stock,
+                pendiente_conteo=v.pendiente_conteo,
                 costo=v.costo,
                 umbral=v.umbral,
                 sku=v.sku,
@@ -144,6 +148,10 @@ def save(s, user, data, create_only=False):
             raise HTTPException(
                 422, "Producto inválido. No se puede trasladar una variante"
             )
+        if obj and obj.pendiente_conteo and data.activo:
+            raise HTTPException(
+                409, "Completa el conteo inicial antes de activar la variante"
+            )
         if obj:
             s.query(Image).filter_by(variante=data.id).delete()
     if not obj:
@@ -153,7 +161,7 @@ def save(s, user, data, create_only=False):
         setattr(obj, k, v)
     s.flush()
     if isinstance(data, VariantData):
-        if obj.neto <= 0:
+        if obj.activo and obj.neto <= 0:
             raise HTTPException(422, "Precio neto inválido")
         for path in data.imagenes:
             s.add(Image(variante=data.id, ruta=path))
@@ -201,4 +209,10 @@ def load(data: Import, user=Depends(session), s=Depends(db)):
 
 @router.get("/catalogo")
 def private_catalog(user=Depends(session), s=Depends(db)):
-    return dict(**catalog(s, True), csrf=user.csrf)
+    from .models import LegacyRecord
+
+    return dict(
+        **catalog(s, True),
+        csrf=user.csrf,
+        historico=s.scalar(select(LegacyRecord.id).limit(1)) is not None,
+    )

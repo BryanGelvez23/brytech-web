@@ -53,3 +53,9 @@ Pasaron 19 pruebas con MySQL y Chromium, incluyendo las tres fotos por color del
 Se añadieron scripts de copia y restauración, un servicio y temporizador de systemd y una guía de recuperación en ops/. Compose excluye el tráfico interno de Caddy a FastAPI del proxy HTTP del entorno. Se comprobó redirección HTTP 308 y HTTPS 200 con la CA privada de Caddy en puertos de loopback, sin DNS público.
 
 Pasaron las 19 pruebas de API y navegador. Se generaron dos respaldos GPG en el entorno de validación y se restauraron en proyectos independientes con volúmenes nuevos. Se comprobaron el archivo de imagen byte a byte, ventas, movimientos, saldo y costo histórico. Se revisaron sintaxis y calendario de las unidades. El temporizador no se instaló aquí. Quedan para el servidor futuro la activación en systemd, la clave de recuperación del propietario, la réplica remota y su supervisión. Los documentos financieros y los datos de revisión se mantuvieron fuera del repositorio.
+
+## Importación y conteo privado
+
+Migración Alembic 1e04380e21d7 y cambios en backend/legacy.py, review.py, models.py, cli.py, catalog.py, commerce.py, reports.py, security.py y main.py. Pantalla de conteo y conciliación en js/admin.js, js/login.js y admin.css. Arranque separado mediante revision.sh. Las fuentes, las credenciales y el lote conciliado permanecen fuera de Git.
+
+Se verificaron las dos bases con Alembic y se contrastaron catálogo, saldo conocido y cifras históricas con los archivos de origen. Las 25 pruebas con MySQL y Chromium pasaron, incluyendo aislamiento, sesión y CSRF, apertura de saldo positivo y cero, rechazo de duplicados, reversión ante error y persistencia del conteo tras recargar. La revisión real sigue pendiente de conteo físico, validación de fotos y conciliación de diferencias. El despliegue comercial continúa deshabilitado.

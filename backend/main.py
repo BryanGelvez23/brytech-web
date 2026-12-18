@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -6,7 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
-from . import photos, setup, catalog, commerce, reports, security
+from . import catalog, commerce, photos, reports, security, setup
 from .models import db, production
 
 app = FastAPI(
@@ -15,6 +16,17 @@ app = FastAPI(
     docs_url=None if production else "/docs",
     redoc_url=None,
 )
+if os.getenv("REVIEW_DATABASE_URL"):
+    from .review import create_review
+
+    app.mount(
+        "/revision",
+        create_review(
+            os.environ["REVIEW_DATABASE_URL"],
+            int(os.environ["REVIEW_OWNER_ID"]),
+            os.environ["REVIEW_ACCOUNT_PIN"],
+        ),
+    )
 app.include_router(photos.router)
 app.include_router(security.router)
 app.include_router(setup.router)
@@ -30,7 +42,7 @@ async def protect(request: Request, call_next):
         request.headers.get("content-type", "").split(";")[0]
         != (
             "application/octet-stream"
-            if request.url.path == "/api/admin/fotos"
+            if request.url.path in {"/api/admin/fotos", "/revision/api/admin/fotos"}
             else "application/json"
         )
         or request.headers.get("sec-fetch-site") == "cross-site"
@@ -41,7 +53,9 @@ async def protect(request: Request, call_next):
         response.headers["Cache-Control"] = "public, max-age=86400"
     if production:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
-    if request.url.path.startswith(("/api/", "/admin", "/login", "/configurar")):
+    if request.url.path.startswith(
+        ("/api/", "/admin", "/login", "/configurar", "/revision/")
+    ):
         response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
